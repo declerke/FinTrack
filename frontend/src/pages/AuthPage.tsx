@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { BrandMark } from '../components/BrandMark';
+import { ThemeToggle } from '../theme';
 
 interface AuthPageProps {
   mode: 'login' | 'register';
@@ -20,13 +21,18 @@ function messageFrom(error: unknown): string {
     : 'FinTrack could not complete your request. Check your connection and try again.';
 }
 
-export function AuthPage({ mode, onAuthenticated }: AuthPageProps) {
+export function AuthPage(props: AuthPageProps) {
+  return <AuthForm key={props.mode} {...props} />;
+}
+
+function AuthForm({ mode, onAuthenticated }: AuthPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const navigationState = location.state as NavigationState | null;
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isPending, setIsPending] = useState(false);
+  const activeRequest = useRef<symbol | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [notice, setNotice] = useState(
     navigationState?.registrationSuccess ? 'Account created. Sign in to continue.'
@@ -38,8 +44,16 @@ export function AuthPage({ mode, onAuthenticated }: AuthPageProps) {
     document.title = `${mode === 'login' ? 'Sign in' : 'Create account'} · FinTrack by Finnet Technologies`;
   }, [mode]);
 
+  useLayoutEffect(() => () => {
+    activeRequest.current = null;
+  }, []);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (activeRequest.current !== null) return;
+
+    const request = Symbol();
+    activeRequest.current = request;
     setErrorMessage('');
     setNotice('');
     setIsPending(true);
@@ -47,16 +61,21 @@ export function AuthPage({ mode, onAuthenticated }: AuthPageProps) {
     try {
       if (mode === 'register') {
         await api.register(credentials);
+        if (activeRequest.current !== request) return;
         navigate('/login', { replace: true, state: { registrationSuccess: true } });
       } else {
         const session = await api.login(credentials);
+        if (activeRequest.current !== request) return;
         onAuthenticated(session.access_token);
         navigate(navigationState?.from?.pathname || '/portfolios', { replace: true });
       }
     } catch (error) {
-      setErrorMessage(messageFrom(error));
+      if (activeRequest.current === request) setErrorMessage(messageFrom(error));
     } finally {
-      setIsPending(false);
+      if (activeRequest.current === request) {
+        activeRequest.current = null;
+        setIsPending(false);
+      }
     }
   }
 
@@ -71,9 +90,12 @@ export function AuthPage({ mode, onAuthenticated }: AuthPageProps) {
       </section>
 
       <section className="auth-panel" aria-labelledby="auth-heading">
-        <div className="auth-brand" aria-label="FinTrack by Finnet Technologies">
-          <BrandMark />
-          <span><strong>FinTrack</strong><small>by Finnet Technologies</small></span>
+        <div className="auth-panel-header">
+          <div className="auth-brand" aria-label="FinTrack by Finnet Technologies">
+            <BrandMark />
+            <span><strong>FinTrack</strong><small>by Finnet Technologies</small></span>
+          </div>
+          <ThemeToggle />
         </div>
         <div className="auth-form-heading">
           <p className="eyebrow">Secure analyst access</p>
