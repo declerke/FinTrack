@@ -600,12 +600,12 @@ h3 {
   padding: 7px 10px;
 }
 
-.theme-toggle[aria-pressed='true'] {
+[data-theme='dark'] .theme-toggle {
   border-color: var(--accent);
   color: var(--accent-dark);
 }
 
-.site-header .theme-toggle[aria-pressed='true'] {
+[data-theme='dark'] .site-header .theme-toggle {
   border-color: var(--brand-accent);
   color: var(--brand-accent);
 }

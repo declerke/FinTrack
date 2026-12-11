@@ -56,12 +56,12 @@ describe('color theme', () => {
     renderApp();
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeVisible();
 
     act(() => changeSystemTheme(false));
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');
-    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeVisible();
     expect(window.localStorage.getItem('fintrack-theme')).toBeNull();
   });
 
@@ -69,14 +69,14 @@ describe('color theme', () => {
     const changeSystemTheme = systemTheme(true);
     const user = userEvent.setup();
     const firstMount = renderApp();
-    await user.click(screen.getByRole('button', { name: 'Dark mode' }));
+    await user.click(screen.getByRole('button', { name: 'Switch to light mode' }));
 
     expect(window.localStorage.getItem('fintrack-theme')).toBe('light');
     firstMount.unmount();
     renderApp('/register');
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');
-    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeVisible();
 
     act(() => changeSystemTheme(false));
     act(() => changeSystemTheme(true));
@@ -88,15 +88,21 @@ describe('color theme', () => {
     systemTheme(false);
     const user = userEvent.setup();
     renderApp();
-    const toggle = screen.getByRole('button', { name: 'Dark mode' });
+    const toggle = screen.getByRole('button', { name: 'Switch to dark mode' });
 
     await user.tab();
     await user.tab();
     expect(toggle).toHaveFocus();
     await user.keyboard('{Enter}');
 
-    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(toggle).toHaveAccessibleName('Switch to light mode');
+    expect(toggle).toHaveTextContent('Switch to light mode');
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+
+    await user.keyboard('{Enter}');
+
+    expect(toggle).toHaveAccessibleName('Switch to dark mode');
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
   });
 
   it('provides the same named toggle in the signed-in header', async () => {
@@ -107,7 +113,7 @@ describe('color theme', () => {
     renderApp('/portfolios');
     await screen.findByRole('heading', { name: 'Your workspace is ready' });
 
-    const toggle = screen.getByRole('button', { name: 'Dark mode' });
+    const toggle = screen.getByRole('button', { name: 'Switch to dark mode' });
     expect(screen.getByRole('banner')).toContainElement(toggle);
     await user.click(toggle);
 

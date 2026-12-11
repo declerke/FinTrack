@@ -53,17 +53,18 @@ export function ThemeToggle() {
   const settings = useContext(ThemeContext);
   if (!settings) return null;
 
+  const label = settings.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+
   return (
     <button
       className="button button-quiet theme-toggle"
       type="button"
-      aria-label="Dark mode"
-      aria-pressed={settings.theme === 'dark'}
-      title="Dark mode"
+      aria-label={label}
+      title={label}
       onClick={settings.toggleTheme}
     >
       <span className="theme-toggle-icon" aria-hidden="true" />
-      <span className="theme-toggle-label">Dark mode</span>
+      <span className="theme-toggle-label">{label}</span>
     </button>
   );
 }
