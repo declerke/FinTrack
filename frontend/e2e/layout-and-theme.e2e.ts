@@ -131,25 +131,30 @@ for (const theme of ['light', 'dark'] as const) {
 test('keeps a manually selected theme across sign-in, sign-out and reload', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/login');
-  const toggle = page.getByRole('button', { name: 'Dark mode' });
+  const switchToDark = page.getByRole('button', { name: 'Switch to dark mode' });
+  const switchToLight = page.getByRole('button', { name: 'Switch to light mode' });
   const document = page.locator('html');
   await expect(document).toHaveAttribute('data-theme', 'light');
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(switchToDark).toBeVisible();
 
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
-  await expect(toggle).toBeFocused();
+  await expect(switchToDark).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(switchToLight).toBeVisible();
   await expect(document).toHaveAttribute('data-theme', 'dark');
 
   await signIn(page);
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(switchToLight).toBeVisible();
   await expect(document).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(document).toHaveAttribute('data-theme', 'dark');
   await page.reload();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(switchToLight).toBeVisible();
   await expect(document).toHaveAttribute('data-theme', 'dark');
+
+  await switchToLight.click();
+  await expect(switchToDark).toBeVisible();
+  await expect(document).toHaveAttribute('data-theme', 'light');
 });

@@ -92,7 +92,7 @@ test('operates the portfolio and ledger by keyboard and returns focus after dele
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#main-content$/);
   await page.keyboard.press('Tab');
-  const toggleTheme = page.getByRole('button', { name: 'Dark mode' });
+  const toggleTheme = page.getByRole('button', { name: /^Switch to (dark|light) mode$/ });
   await expect(toggleTheme).toBeFocused();
   await expect(toggleTheme).toHaveCSS('outline-style', 'solid');
   await expect(toggleTheme).not.toHaveCSS('outline-width', '0px');
